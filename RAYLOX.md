@@ -63,14 +63,26 @@ is `NotSigned`.
 - SHA-256: `236b90897be4066dfe53ef356f073a1ddfcf08e7400be5a673afa7e38cfd7aa2`
 - Unpacked preview executable: `apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/win-unpacked/Raylox Harness.exe`
 
-When launching the unpacked build for visual inspection, copy `win-unpacked` to a short path
-first (for example `E:\raylox-preview`). Electron's ASAR `openSync` path lookup failed for
-the nested build-checkout path on this Windows host (`ENOENT ... not found in app.asar`)
-although the same files extract correctly from the archive. Launched from
-`E:\raylox-preview\Raylox Harness.exe` with an isolated `--user-data-dir` and `DSH_HOME`,
-the window starts with title `Raylox Harness` and the desktop runtime serves its local Web UI.
-The installer places the application in a short per-user install directory; installing it
-over the existing DeepSeek Harness installation was intentionally not tested.
+Artifacts created under `E:\deepseek` inherit that workspace's **Low Mandatory Level**
+label on this Windows host. Launching a Low-labeled executable starts it at Low integrity:
+Electron's ASAR reads can fail there, and the NSIS installers abort with `Error writing
+temporary file. Make sure your temp folder is valid.` when writing their temp files to the
+normal user temp folder. This is an integrity-label issue, not an installer defect or a
+path-length limit. The deliverable directories `E:\deepseek\raylox-harness-dist` and
+`E:\deepseek\raylox-harness-dev-signed` were set to Medium integrity with
+`icacls <dir> /setintegritylevel "(OI)(CI)M" /T`; both installers then opened the
+`Raylox Harness 安装` UI from their original paths. For the unpacked preview, launching
+from `E:\raylox-preview` (outside the Low-labeled tree) with an isolated `--user-data-dir`
+and `DSH_HOME` also works and shows the Raylox UI. Do not copy deliverables back under a
+Low-labeled parent without resetting the label. The private signing directory is set to
+High integrity.
+
+Local-dev-signed preview build (not for public release): see
+`E:\deepseek\raylox-signing\README.md`. The signed installer is
+`E:\deepseek\raylox-harness-dev-signed\raylox-harness-0.3.0-rc.3-win-x64-dev-signed.exe`
+with SHA-256 `baf38c808976ea5fde8740a267cc4695812ea5ad9e773b34fd0fe3eb808866fc`.
+It is signed by the local `Raylox Harness Development Code Signing` certificate, not by a
+publicly trusted CA certificate.
 
 The build ran the complete source build plus desktop packaging: host/client
 compilation and aggregate type checks, host/client/Web bundles, native addons, the
