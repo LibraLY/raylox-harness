@@ -28,7 +28,7 @@ import {
   type IpcMainInvokeEvent,
   type MenuItemConstructorOptions,
 } from 'electron'
-import { resolveDesktopPaths } from './paths.ts'
+import { resolveDesktopPaths, resolveRayloxDesktopHome, resolveRayloxDesktopUserData } from './paths.ts'
 import { DesktopProjectManager } from './project-manager.ts'
 import { createDesktopSharedTextures } from './shared-texture/main.ts'
 import { DesktopHostFatalError, DesktopHostProcess, DesktopHostUncleanExitError } from './host-process.ts'
@@ -74,6 +74,18 @@ import { DesktopQuitConfirmation } from './quit-confirmation.ts'
 import { hasLinuxTrayHost, hasLinuxTrayItem } from './linux-tray.ts'
 import { DesktopTray } from './tray.ts'
 import { DesktopBackgroundNotice } from './background-notice.ts'
+
+// Raylox is a separate desktop product from an installed DeepSeek Harness.
+// Electron's default userData and the upstream ~/.dsh desktop profile are
+// single-owner, so a second launch would otherwise hand off to the other app
+// or fail on its profile lock. Explicit --user-data-dir / DSH_HOME overrides
+// (development, tests and isolated profiles) remain authoritative.
+if (!app.commandLine.hasSwitch('user-data-dir')) {
+  app.setPath('userData', resolveRayloxDesktopUserData(app.getPath('appData')))
+}
+if (!process.env.DSH_HOME?.trim()) {
+  process.env.DSH_HOME = resolveRayloxDesktopHome(app.getPath('home'))
+}
 
 let appImageWork = Promise.resolve()
 let canMoveImage = (): boolean => true

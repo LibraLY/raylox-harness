@@ -34,7 +34,7 @@ Internal package names (`@deepseek-ai/*`), the `dsh` CLI command, protocol schem
 unchanged so upstream packages, existing configuration and the DeepSeek API keep
 working. Real DeepSeek account/model names are not replaced by Raylox names.
 
-## Build on Windows (unsigned local preview)
+## Build on Windows (local preview)
 
 Prerequisites follow upstream: Node.js 24.22.3 or newer 24.x, pnpm 11.28.5, Python,
 PowerShell 7, Visual Studio C++ Build Tools, Windows SDK. The fork was installed with
@@ -61,8 +61,8 @@ and ProductVersion `0.3.0-rc.3`, with Authenticode status `NotSigned`. Only the
 following local-dev-signed installer is a user-facing deliverable:
 
 - Local dev-signed installer: `E:\deepseek\raylox-harness-dev-signed\raylox-harness-0.3.0-rc.3-win-x64-dev-signed.exe`
-- Size: 313,403,688 bytes (298.89 MiB)
-- SHA-256: `baf38c808976ea5fde8740a267cc4695812ea5ad9e773b34fd0fe3eb808866fc`
+- Size: 313,400,288 bytes (298.89 MiB)
+- SHA-256: `39eda4e12351eb6b794115a7e2269878aef3e1ee6f520d128d59120523d02775`
 - Signature: `Valid`, signer `CN=Raylox Harness Development Code Signing, O=Raylox Harness Development, C=CN`, timestamped by DigiCert
 - Unpacked preview executable: `apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/win-unpacked/Raylox Harness.exe`
 
@@ -89,6 +89,22 @@ High integrity.
 Local-dev-signed build notes, certificate fingerprints, rebuild and removal steps: see
 `E:\deepseek\raylox-signing\README.md`. The installer is signed by the local
 `Raylox Harness Development Code Signing` certificate, not by a publicly trusted CA certificate.
+
+### Coexistence with upstream DeepSeek Harness
+
+The desktop entry isolates itself from an installed upstream app before any Electron
+profile or Host operation: unless `--user-data-dir` is supplied it sets Electron
+`userData` to `%APPDATA%\Raylox Harness` (not the upstream
+`@deepseek-ai/dsh-desktop`), and unless `DSH_HOME` is supplied it sets the default
+Harness home to `~/.raylox-harness` for both Electron and the Host. This prevents the
+upstream single-instance lock and `~/.dsh/profiles/desktop` profile lock from blocking
+Raylox. Explicit `--user-data-dir` and `DSH_HOME` overrides remain authoritative.
+The installed copy at `D:\Raylox Harness` was updated with this build and launched
+successfully while the original DeepSeek Harness remained open; both apps had live
+windows. The installed app used `%APPDATA%\Raylox Harness` and
+`~/.raylox-harness`, and all 232 installed PE files verified `Valid`. A first launch
+against a fresh Raylox home shows onboarding/sign-in; data from the upstream `~/.dsh`
+is intentionally not shared.
 
 The build ran the complete source build plus desktop packaging: host/client
 compilation and aggregate type checks, host/client/Web bundles, native addons, the
