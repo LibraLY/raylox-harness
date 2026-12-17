@@ -1,6 +1,6 @@
 {
-  "name": "DeepSeek Harness",
-  "short_name": "DSH",
+  "name": "Raylox Harness",
+  "short_name": "Raylox",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

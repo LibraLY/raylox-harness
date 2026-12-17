@@ -26,6 +26,8 @@ an official DeepSeek asset.
 - Web client sidebar mark/wordmark, blank-home mark, document title and the
   graphite / warm-silver / alabaster theme layer.
 - User-facing product-name references in client copy and the desktop shell.
+- Model-facing identity (`You are an AI agent powered by Raylox Harness.`), runtime
+  diagnostics and SDK text, plus the Web PWA manifest, install icons and favicons.
 
 Internal package names (`@deepseek-ai/*`), the `dsh` CLI command, protocol scheme
 `dsh`, environment variables (`DSH_*`) and provider/service names are intentionally
@@ -57,8 +59,8 @@ installer metadata reports ProductName `Raylox Harness`, CompanyName
 is `NotSigned`.
 
 - Artifact: `E:\deepseek\raylox-harness-dist\raylox-harness-0.3.0-rc.3-win-x64-unsigned.exe`
-- Size: 338,259,915 bytes (322.59 MiB)
-- SHA-256: `ce5ff2ef29ce8183492fee5b307656cabb7e992975819969f4ce27b8895046e1`
+- Size: 338,321,249 bytes (322.65 MiB)
+- SHA-256: `236b90897be4066dfe53ef356f073a1ddfcf08e7400be5a673afa7e38cfd7aa2`
 - Unpacked preview executable: `apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/win-unpacked/Raylox Harness.exe`
 
 When launching the unpacked build for visual inspection, copy `win-unpacked` to a short path
@@ -85,10 +87,11 @@ using upstream's desktop packaging guides. The upstream CUA animator restore emi
 `NU1903` advisories for `System.Text.Json` 11.0.0; those were not changed by this
 branding fork.
 
-Not rebranded in this first source pass: the Web/PWA install manifest and its
-generated icons, most standalone documentation screenshots, the model-facing agent
-identity in `packages/core/system-prompt`, and a few internal SDK/telemetry strings.
 The actual DeepSeek model providers and account services remain named DeepSeek.
+Most standalone upstream documentation and the historical `.agents/notes` tree keep
+their original DeepSeek Harness wording as upstream context; the fork notice and
+these notes describe the Raylox build. The original installed profile plugin at
+`E:\deepseek\raylox-harness` predates and is independent of the source build.
 
 ## Syncing upstream
 
