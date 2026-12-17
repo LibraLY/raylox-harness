@@ -53,36 +53,42 @@ see the build output for the exact path.
 
 ### Verified local build
 
-The `raylox/branding` branch was compiled and packaged on 2026-12-17. The resulting
-installer metadata reports ProductName `Raylox Harness`, CompanyName
-`Raylox Harness contributors`, ProductVersion `0.3.0-rc.3`; its Authenticode status
-is `NotSigned`.
+The `raylox/branding` branch was compiled and packaged on 2026-12-17. The full
+source build produced the unsigned intermediate under
+`apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/`; its installer
+metadata reports ProductName `Raylox Harness`, CompanyName `Raylox Harness contributors`
+and ProductVersion `0.3.0-rc.3`, with Authenticode status `NotSigned`. Only the
+following local-dev-signed installer is a user-facing deliverable:
 
-- Artifact: `E:\deepseek\raylox-harness-dist\raylox-harness-0.3.0-rc.3-win-x64-unsigned.exe`
-- Size: 338,321,249 bytes (322.65 MiB)
-- SHA-256: `236b90897be4066dfe53ef356f073a1ddfcf08e7400be5a673afa7e38cfd7aa2`
+- Local dev-signed installer: `E:\deepseek\raylox-harness-dev-signed\raylox-harness-0.3.0-rc.3-win-x64-dev-signed.exe`
+- Size: 313,403,688 bytes (298.89 MiB)
+- SHA-256: `baf38c808976ea5fde8740a267cc4695812ea5ad9e773b34fd0fe3eb808866fc`
+- Signature: `Valid`, signer `CN=Raylox Harness Development Code Signing, O=Raylox Harness Development, C=CN`, timestamped by DigiCert
 - Unpacked preview executable: `apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/win-unpacked/Raylox Harness.exe`
+
+The earlier top-level unsigned copies were removed after dev-signed validation to
+avoid delivery confusion; the unsigned intermediate remains in the ignored build output
+directory for traceability. The dev-signed packaging signed all 231 PE files in the
+unpacked application (178 newly signed plus 53 preserved valid third-party signatures)
+and the installer/uninstaller/bootstrap PEs. The signed installer is trusted only on
+this machine because its root is a locally installed development CA.
 
 Artifacts created under `E:\deepseek` inherit that workspace's **Low Mandatory Level**
 label on this Windows host. Launching a Low-labeled executable starts it at Low integrity:
 Electron's ASAR reads can fail there, and the NSIS installers abort with `Error writing
 temporary file. Make sure your temp folder is valid.` when writing their temp files to the
 normal user temp folder. This is an integrity-label issue, not an installer defect or a
-path-length limit. The deliverable directories `E:\deepseek\raylox-harness-dist` and
-`E:\deepseek\raylox-harness-dev-signed` were set to Medium integrity with
-`icacls <dir> /setintegritylevel "(OI)(CI)M" /T`; both installers then opened the
-`Raylox Harness 安装` UI from their original paths. For the unpacked preview, launching
+path-length limit. The deliverable directory `E:\deepseek\raylox-harness-dev-signed` was
+set to Medium integrity with `icacls <dir> /setintegritylevel "(OI)(CI)M" /T`; the
+installer then opened the `Raylox Harness 安装` UI from its original path. For the unpacked preview, launching
 from `E:\raylox-preview` (outside the Low-labeled tree) with an isolated `--user-data-dir`
 and `DSH_HOME` also works and shows the Raylox UI. Do not copy deliverables back under a
 Low-labeled parent without resetting the label. The private signing directory is set to
 High integrity.
 
-Local-dev-signed preview build (not for public release): see
-`E:\deepseek\raylox-signing\README.md`. The signed installer is
-`E:\deepseek\raylox-harness-dev-signed\raylox-harness-0.3.0-rc.3-win-x64-dev-signed.exe`
-with SHA-256 `baf38c808976ea5fde8740a267cc4695812ea5ad9e773b34fd0fe3eb808866fc`.
-It is signed by the local `Raylox Harness Development Code Signing` certificate, not by a
-publicly trusted CA certificate.
+Local-dev-signed build notes, certificate fingerprints, rebuild and removal steps: see
+`E:\deepseek\raylox-signing\README.md`. The installer is signed by the local
+`Raylox Harness Development Code Signing` certificate, not by a publicly trusted CA certificate.
 
 The build ran the complete source build plus desktop packaging: host/client
 compilation and aggregate type checks, host/client/Web bundles, native addons, the
@@ -90,9 +96,9 @@ Computer Use animator and Windows helper, packaged runtime smoke checks (CLI plu
 operations, Host boot, Office skills, DOCX/XLSX/PPTX conversion and recalculation),
 and electron-builder NSIS assembly with blockmap generation.
 
-This is an **unsigned local test build**: Windows may show an unknown-publisher or
-SmartScreen warning. There is no Raylox update feed, code-signing certificate or
-production release pipeline yet. The test mandatory-update origin currently points
+This is a **local development-signed test build**: Windows on other machines may still
+show an unknown-publisher or SmartScreen warning. There is no publicly trusted Raylox
+code-signing certificate, production update feed or release pipeline yet. The test mandatory-update origin currently points
 at the Raylox gateway used by the local profile and is not a production update
 service. For a distributable build, configure signing and a real update origin
 using upstream's desktop packaging guides. The upstream CUA animator restore emitted
