@@ -1,0 +1,57 @@
+/* Raylox brand artwork: the supplied rounded-square mark, the wordmark, and its descriptor badge. */
+
+.mark {
+  display: block;
+  object-fit: contain;
+  /* Follow the artwork's rounded-square silhouette so the ring traces its edge. */
+  border-radius: 18.5%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent);
+}
+
+.mark[data-color-scheme='dark'] {
+  /* A slightly stronger dark hairline keeps the silhouette legible on the dark sidebar. */
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 26%, transparent);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 24px;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.wordmarkName {
+  font-family: var(--dsw-font-family-brand);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--dsw-alias-label-primary);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 17px;
+  padding: 0 5px 1px;
+  border-radius: 3px;
+  /* Light mode uses the solid graphite accent; dark mode uses a tinted chip with a warm hairline. */
+  background: var(--dsw-alias-brand-primary);
+  color: var(--dsw-alias-bg-base);
+  border: 1px solid transparent;
+  font-family: var(--dsw-font-family-brand);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.1em;
+}
+
+.wordmark[data-color-scheme='dark'] .badge {
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 10%, transparent);
+  color: var(--dsw-alias-label-primary);
+  border-color: color-mix(in srgb, var(--dsw-alias-label-primary) 26%, transparent);
+}

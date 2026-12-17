@@ -1,4 +1,10 @@
-# DeepSeek Harness
+# Raylox Harness
+
+> **Raylox Harness** is a community-maintained, branded fork of
+> [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) by LibraLY.
+> It is not affiliated with or endorsed by DeepSeek. The original MIT license
+> and notices are retained; see [RAYLOX.md](RAYLOX.md) for the fork's brand and
+> build notes.
 
 English | [中文](README.zh.md)
 

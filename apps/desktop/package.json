@@ -1,14 +1,14 @@
 {
   "name": "@deepseek-ai/dsh-desktop",
-  "description": "Electron desktop shell for a bundled dsh runtime and external plugins",
+  "description": "Raylox Harness desktop application, based on DeepSeek Harness",
   "version": "0.3.0-rc.3",
   "private": true,
   "license": "MIT",
   "author": {
-    "name": "Hangzhou DeepSeek Artificial Intelligence Co., Ltd."
+    "name": "Raylox Harness contributors"
   },
   "type": "module",
-  "desktopName": "deepseek-harness.desktop",
+  "desktopName": "raylox-harness.desktop",
   "main": "lib/main.js",
   "scripts": {
     "test:installer": "node scripts/test-windows-installer.mjs",

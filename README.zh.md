@@ -1,4 +1,8 @@
-# DeepSeek Harness
+# Raylox Harness
+
+> **Raylox Harness** 是 LibraLY 维护的 DeepSeek Harness 品牌 fork，与 DeepSeek
+> 官方无隶属或背书关系。上游的 MIT 许可证与声明保持不变；本 fork 的品牌与构建说明见
+> [RAYLOX.md](RAYLOX.md)。
 
 [English](README.md) | 中文
 
