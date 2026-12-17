@@ -1,4 +1,6 @@
-; Electron user data and updater downloads leave with the application; the Harness home is never touched.
+; Raylox's Electron user data leaves with the application. The upstream
+; @deepseek-ai/dsh-desktop profile, shared updater cache and Harness home are
+; never touched: they can belong to an independently installed DeepSeek Harness.
 !include FileFunc.nsh
 Var UnTarget
 Var UnHome
@@ -129,15 +131,11 @@ Function un.CleanData
   ; Only a DSH_HOME published as a Windows environment variable is visible here.
   ReadEnvStr $UnHome DSH_HOME
   ClearErrors
+  ; Raylox uses PRODUCT_FILENAME ("Raylox Harness") for its Electron userData.
+  ; Keep APP_PACKAGE_NAME (@deepseek-ai\dsh-desktop) and the shared updater
+  ; cache untouched: this fork retains the upstream npm package name, so those
+  ; locations may belong to an installed DeepSeek Harness.
   StrCpy $UnTarget "$APPDATA\${PRODUCT_FILENAME}"
-  Call un.RemoveData
-  !ifdef APP_PACKAGE_NAME
-    ; Electron derives user data from the package name; a scoped name nests it one directory deeper.
-    StrCpy $UnTarget "$APPDATA\${APP_PACKAGE_NAME}"
-    Call un.RemoveData
-    System::Call '$PLUGINSDIR\window-frame.dll::UninstallRemoveEmptyParents(w "$UnTarget", w "$APPDATA") ?c'
-  !endif
-  StrCpy $UnTarget "$LOCALAPPDATA\${DSH_UPDATER_CACHE_NAME}"
   Call un.RemoveData
 FunctionEnd
 

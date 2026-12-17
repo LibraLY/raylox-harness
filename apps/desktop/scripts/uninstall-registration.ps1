@@ -16,6 +16,29 @@ param([Parameter(Mandatory)][string]$Directory,
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'command-path.ps1')
 $failures = [Collections.Generic.List[string]]::new()
+function Find-UpstreamProtocolCommand {
+    $root = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software\Microsoft\Windows\CurrentVersion\Uninstall')
+    if (-not $root) { return $null }
+    try {
+        foreach ($name in $root.GetSubKeyNames()) {
+            $entry = $root.OpenSubKey($name)
+            try {
+                if (-not $entry -or $entry.GetValue('DisplayName') -ne 'DeepSeek Harness') { continue }
+                $location = $entry.GetValue('InstallLocation')
+                if ($location -isnot [string] -or -not $location) { continue }
+                $candidate = Join-Path $location 'DeepSeek Harness.exe'
+                if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+                    return '"' + [IO.Path]::GetFullPath($candidate) + '" "%1"'
+                }
+            } finally {
+                if ($entry) { $entry.Dispose() }
+            }
+        }
+    } finally {
+        $root.Dispose()
+    }
+    return $null
+}
 try {
     if (-not $MutexName -or $MutexName -eq 'default') {
         $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
@@ -44,7 +67,19 @@ if (-not $UnownedOnly) { try {
     finally { if ($key) { $key.Dispose() } }
     $expected = '"' + (Join-Path $Directory $ExecutableName) + '" "%1"'
     if ($registered -eq $expected) {
+        # Raylox and an installed upstream share the dsh:// scheme. Put the
+        # upstream handler back instead of leaving the scheme unregistered.
+        $restore = Find-UpstreamProtocolCommand
         [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree($ProtocolKey, $false)
+        if ($restore) {
+            $root = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($ProtocolKey)
+            try {
+                $root.SetValue('', 'URL:dsh')
+                $root.SetValue('URL Protocol', '')
+            } finally { $root.Dispose() }
+            $commandKey = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($ProtocolKey + '\shell\open\command')
+            try { $commandKey.SetValue('', $restore) } finally { $commandKey.Dispose() }
+        }
     }
 } catch {
     $failures.Add("[unverified] Remove protocol registration`r`nHKCU\$ProtocolKey`r`nCode: $($_.Exception.HResult)`r`nReason: $($_.Exception.Message)")
