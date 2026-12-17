@@ -61,6 +61,15 @@ is `NotSigned`.
 - SHA-256: `ce5ff2ef29ce8183492fee5b307656cabb7e992975819969f4ce27b8895046e1`
 - Unpacked preview executable: `apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/win-unpacked/Raylox Harness.exe`
 
+When launching the unpacked build for visual inspection, copy `win-unpacked` to a short path
+first (for example `E:\raylox-preview`). Electron's ASAR `openSync` path lookup failed for
+the nested build-checkout path on this Windows host (`ENOENT ... not found in app.asar`)
+although the same files extract correctly from the archive. Launched from
+`E:\raylox-preview\Raylox Harness.exe` with an isolated `--user-data-dir` and `DSH_HOME`,
+the window starts with title `Raylox Harness` and the desktop runtime serves its local Web UI.
+The installer places the application in a short per-user install directory; installing it
+over the existing DeepSeek Harness installation was intentionally not tested.
+
 The build ran the complete source build plus desktop packaging: host/client
 compilation and aggregate type checks, host/client/Web bundles, native addons, the
 Computer Use animator and Windows helper, packaged runtime smoke checks (CLI plugin
