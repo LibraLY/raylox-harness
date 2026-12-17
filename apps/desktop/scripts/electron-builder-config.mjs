@@ -116,10 +116,14 @@ export function createElectronBuilderConfig(
   const buildVersion = resolveDesktopBuildVersion(env, productVersion)
   const packaged = resolveDesktopBuildCommit(env)
   return {
-    appId,
-    protocols: [{ name: 'Raylox Harness', schemes: ['dsh'] }],
-    extraMetadata: {
-      dshDesktopAppId: appId,
+      appId,
+      protocols: [{ name: 'Raylox Harness', schemes: ['dsh'] }],
+      extraMetadata: {
+        // Keep the packaged application name (and therefore electron-updater's cache
+        // directory) separate from the upstream @deepseek-ai/dsh-desktop package.
+        // The source workspace package name stays unchanged for compatibility.
+        name: 'raylox-harness',
+        dshDesktopAppId: appId,
       dshDesktopUpdateChannel: update?.channel ?? resolveDesktopUpdateChannel(env),
       ...(policy === undefined ? {} : { dshMandatoryUpdatePolicy: policy }),
       ...buildVersion === productVersion ? {} : { version: buildVersion },

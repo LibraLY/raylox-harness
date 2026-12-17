@@ -61,8 +61,8 @@ and ProductVersion `0.3.0-rc.3`, with Authenticode status `NotSigned`. Only the
 following local-dev-signed installer is a user-facing deliverable:
 
 - Local dev-signed installer: `E:\deepseek\raylox-harness-dev-signed\raylox-harness-0.3.0-rc.3-win-x64-dev-signed.exe`
-- Size: 313,400,496 bytes (298.89 MiB)
-- SHA-256: `52f33fa01f3a853429519fe40d2f48bc3e6f71189cfa1f10fa7e097f952cd7c7`
+- Size: 313,404,232 bytes (298.89 MiB)
+- SHA-256: `411fce413e8009bb569aec419003d5c7aee7bc60c43bc8c16bcfdfb964e71fcc`
 - Signature: `Valid`, signer `CN=Raylox Harness Development Code Signing, O=Raylox Harness Development, C=CN`, timestamped by DigiCert
 - Unpacked preview executable: `apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/win-unpacked/Raylox Harness.exe`
 
@@ -106,18 +106,22 @@ windows. The installed app used `%APPDATA%\Raylox Harness` and
 against a fresh Raylox home shows onboarding/sign-in; data from the upstream `~/.dsh`
 is intentionally not shared.
 
+The packaged application name is `raylox-harness` (set via `extraMetadata.name`; the
+source workspace package remains `@deepseek-ai/dsh-desktop`). This makes electron-builder
+derive the fork's updater cache as `%LOCALAPPDATA%\raylox-harness-updater`, separate from
+the upstream `@deepseek-aidsh-desktop-updater` cache.
+
 Uninstall was verified with the installed `Uninstall Raylox Harness.exe /S /currentuser`
 entry: it exited 0 and removed `D:\Raylox Harness`, the Desktop and Start Menu shortcuts,
-the Raylox uninstall registry entry and `%APPDATA%\Raylox Harness`. The Raylox Harness
-home `~/.raylox-harness` was retained. Upstream `%APPDATA%\@deepseek-ai\dsh-desktop`,
-the shared updater cache, the upstream uninstall entry and the running DeepSeek Harness
-were left intact; `dsh://` was restored to the installed DeepSeek Harness executable.
-The fork's uninstaller intentionally does not remove the shared upstream package-name
-profile or updater cache. The shared cache directory is still named
-`%LOCALAPPDATA%\@deepseek-aidsh-desktop-updater`; it is a known follow-up to give the
-fork an independent updater-cache name before production updates are offered.
-Reinstall to the original chosen path `D:\Raylox Harness` succeeded with `/D=`, and the
-reinstalled app launched alongside the original DeepSeek Harness again.
+the Raylox uninstall registry entry, `%APPDATA%\Raylox Harness` and Raylox's own
+`%LOCALAPPDATA%\raylox-harness-updater` cache. The Raylox Harness home
+`~/.raylox-harness` was retained. Upstream `%APPDATA%\@deepseek-ai\dsh-desktop`, the
+upstream `%LOCALAPPDATA%\@deepseek-aidsh-desktop-updater` cache (only its own pending
+files remain), the upstream uninstall entry and the running DeepSeek Harness were left
+intact; `dsh://` was restored to the installed DeepSeek Harness executable. The two
+cache separation checks were run across two uninstall/reinstall cycles. Reinstall to the
+original chosen path `D:\Raylox Harness` succeeded with `/D=`, and the reinstalled app
+launched alongside the original DeepSeek Harness again.
 
 The build ran the complete source build plus desktop packaging: host/client
 compilation and aggregate type checks, host/client/Web bundles, native addons, the

@@ -28,6 +28,8 @@ describe('installer preparation preserves application dependencies', () => {
     expect(config.files).toContainEqual(expect.objectContaining({ to: 'dsh/node_modules' }))
     expect(config.extraResources).not.toContainEqual(expect.objectContaining({ to: 'dsh' }))
     expect(config.directories.output).toContain('linux-x64')
+    // electron-builder derives appInfo.updaterCacheDirName from this packaged name.
+    expect(config.extraMetadata).toMatchObject({ name: 'raylox-harness' })
     expect(config.extraMetadata).not.toHaveProperty('dshMandatoryUpdatePolicy')
   })
 

@@ -137,6 +137,11 @@ Function un.CleanData
   ; locations may belong to an installed DeepSeek Harness.
   StrCpy $UnTarget "$APPDATA\${PRODUCT_FILENAME}"
   Call un.RemoveData
+  ; Fork-specific updater cache (electron-builder derives it from the packaged
+  ; application name raylox-harness); an independently installed upstream keeps
+  ; its own @deepseek-aidsh-desktop-updater cache.
+  StrCpy $UnTarget "$LOCALAPPDATA\${DSH_UPDATER_CACHE_NAME}"
+  Call un.RemoveData
 FunctionEnd
 
 ; Upgrade replacement retains integrations; KEEP_APP_DATA controls only user data.
