@@ -20,7 +20,10 @@ an official DeepSeek asset.
 
 - Electron product name `Raylox Harness`, executable and artifact basename `raylox-harness`.
 - Application ID `cn.raylox.harness` in the local fork build configuration.
-- Desktop menus, tray, welcome window, update/quit dialogs and installer resources.
+- Desktop menus, tray, welcome window, update/quit dialogs, installer welcome artwork
+  and uninstaller sidebar. The installer uses separate `installer/assets/brand*.png`
+  images (light/dark, 1×/2×) and must be regenerated with
+  `branding/generate-installer-brand.mjs` when the wordmark changes.
 - Desktop, installer, uninstaller and tray icons generated from the supplied
   rounded-square metallic R emblem.
 - Web client sidebar mark/wordmark, blank-home mark, document title and the
@@ -61,8 +64,8 @@ and ProductVersion `0.3.0-rc.3`, with Authenticode status `NotSigned`. Only the
 following local-dev-signed installer is a user-facing deliverable:
 
 - Local dev-signed installer: `E:\deepseek\raylox-harness-dev-signed\raylox-harness-0.3.0-rc.3-win-x64-dev-signed.exe`
-- Size: 313,404,232 bytes (298.89 MiB)
-- SHA-256: `411fce413e8009bb569aec419003d5c7aee7bc60c43bc8c16bcfdfb964e71fcc`
+- Size: 313,476,944 bytes (298.95 MiB)
+- SHA-256: `0dc6353362cc4bd4b8d70101f75c66ee245cd0ef02cc571e0d13b98e6d092693`
 - Signature: `Valid`, signer `CN=Raylox Harness Development Code Signing, O=Raylox Harness Development, C=CN`, timestamped by DigiCert
 - Unpacked preview executable: `apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/win-unpacked/Raylox Harness.exe`
 
@@ -122,6 +125,12 @@ intact; `dsh://` was restored to the installed DeepSeek Harness executable. The 
 cache separation checks were run across two uninstall/reinstall cycles. Reinstall to the
 original chosen path `D:\Raylox Harness` succeeded with `/D=`, and the reinstalled app
 launched alongside the original DeepSeek Harness again.
+
+The installer welcome screen and uninstaller sidebar were also verified after replacing
+the legacy `brand*.png` / `uninstaller-sidebar.png` assets with Raylox artwork. The
+packaged installer opened with the R emblem and `Raylox HARNESS` wordmark; its
+uninstaller opened with the branded sidebar; silent uninstall and `/D=` reinstall again
+exited 0 and preserved the upstream data, cache and protocol.
 
 The build ran the complete source build plus desktop packaging: host/client
 compilation and aggregate type checks, host/client/Web bundles, native addons, the
