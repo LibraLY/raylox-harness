@@ -1,4 +1,5 @@
 /** Desktop-only omissions from already installed production npm packages. */
+import { ZHITONG_MAC } from './desktop-build-paths.mjs'
 
 /**
  * Identify build, diagnostic and other-platform files omitted from the immutable Desktop runtime.
@@ -7,10 +8,11 @@
  * @param path - Path relative to the production node_modules directory.
  * @param target - Platform and architecture of the Electron Node runtime.
  * @param officeEngine - Engine selected from the installed kit manifest.
+ * @param appId - Desktop application that owns the runtime payload.
  * @returns Omission reason, or undefined when the entry must be copied.
  */
 export function desktopRuntimeFileExclusion(
-  path: string, target: { platform: NodeJS.Platform; arch: string }, officeEngine: string,
+  path: string, target: { platform: NodeJS.Platform; arch: string }, officeEngine: string, appId?: string,
 ): string | undefined {
   const parts = path.split(/[\\/]/u)
   if (parts.some(part => ['.bin', '.pnpm', '.modules.yaml', '.pnpm-workspace-state-v1.json'].includes(part))) {
@@ -29,6 +31,11 @@ export function desktopRuntimeFileExclusion(
   const entry = packageParts.slice(nameParts).join('/')
   if (name.startsWith('@deepseek-ai/libreoffice-kit-')) {
     if (name !== `@deepseek-ai/libreoffice-kit-${officeEngine}`) return 'LibreOffice other platform'
+  }
+  // Choose the Office prebuild before sealing the runtime so ASAR and the inventory have identical members.
+  if (appId === ZHITONG_MAC.appId && target.platform === 'darwin' && target.arch === 'arm64'
+    && name === '@deepseek-ai/libreoffice-kit' && /^frame-forwarding\/prebuilds\/(?:darwin-x64|win32-(?:arm64|x64))(?:\/|$)/u.test(entry)) {
+    return 'LibreOffice frame forwarding for another platform'
   }
   if (name === 'fs-ext' && /^build\/(?:Release|Debug)\/(?:obj(?:\/|$)|fs_ext\.(?:exp|lib|pdb|iobj|ipdb)$)/u.test(entry)) {
     return 'fs-ext compiler output'

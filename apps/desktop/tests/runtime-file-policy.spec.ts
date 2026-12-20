@@ -13,6 +13,24 @@ it.each(['sharp', '@img/sharp-linux-x64', 'plugin/node_modules/@img/sharp-libvip
   expect(desktopRuntimeFileExclusion(path, windows, 'win32-x64')).toBeUndefined()
 })
 
+it('selects the Apple silicon Office SDK only for the 智通 Mac payload before inventory creation', () => {
+  const mac = { platform: 'darwin' as const, arch: 'arm64' }
+  const kit = '@deepseek-ai/libreoffice-kit/frame-forwarding/prebuilds'
+  const omit = (path: string) => desktopRuntimeFileExclusion(path, mac, 'darwin-arm64', 'cn.zhitong.harness')
+  for (const other of ['darwin-x64', 'win32-arm64', 'win32-x64']) {
+    const root = join(kit, other)
+    expect(omit(root)).toBeDefined()
+    expect(omit(join('nested/node_modules', root, 'frame-forwarding.node'))).toBeDefined()
+    expect(desktopRuntimeFileExclusion(root, mac, 'darwin-arm64', 'com.deepseek.harness')).toBeUndefined()
+    expect(desktopRuntimeFileExclusion(root, windows, 'win32-x64', 'cn.zhitong.harness')).toBeUndefined()
+  }
+  expect(omit(kit)).toBeUndefined()
+  expect(omit(join(kit, 'darwin-arm64', 'frame-forwarding.node'))).toBeUndefined()
+  expect(omit(join(kit, 'darwin-arm64', 'manifest.json'))).toBeUndefined()
+  expect(omit(join(kit, 'LICENSE'))).toBeUndefined()
+  expect(omit(join(kit, 'darwin-x64-notes'))).toBeUndefined()
+})
+
 it('omits development artifacts while preserving executable modules, assets and license files', async () => {
   const root = mkdtempSync(join(tmpdir(), 'desktop-file-policy-'))
   const source = join(root, 'source')
