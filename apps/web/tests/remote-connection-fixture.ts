@@ -4,8 +4,22 @@ import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import type { Page } from 'playwright'
 import { materializeTlsFixture } from '../../../packages/host/webserver/tests/tls-fixture.ts'
 import { REPO_ROOT } from './support.ts'
+
+/**
+ * Wait until startup navigation opens the default Workspace's blank Session,
+ * whose live composer replaces the Workspace trigger. Navigation selects that
+ * Session only after the first Session-list pull lands; on the same pull the
+ * Settings onboarding coordinator mounts its first-run steps and closes a
+ * Settings panel that is already open (#9234).
+ * @param page - application page of a Remote fixture, whose CLI starts with a default Workspace.
+ */
+export async function waitForRemoteSession(page: Page): Promise<void> {
+  await page.locator('[data-composer-input][data-placeholder="描述你想要构建的内容, / 调用指令, @ 文件或对话"]')
+    .waitFor({ state: 'attached' })
+}
 
 /** One real CLI process, including its private persistence and certificate directory. */
 export interface RemoteConnectionFixture {

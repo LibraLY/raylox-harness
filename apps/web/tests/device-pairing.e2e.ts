@@ -8,7 +8,7 @@ import { expect, it, onTestFinished } from 'vitest'
 import {
   captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapshotMode,
 } from './scaffold.ts'
-import { launchRemoteConnectionFixture } from './remote-connection-fixture.ts'
+import { launchRemoteConnectionFixture, waitForRemoteSession } from './remote-connection-fixture.ts'
 import { openSettings, ZH_BROWSER_LOCALE } from './support.ts'
 
 const spoofedSourceIp = '198.51.100.42'
@@ -349,6 +349,7 @@ it('keeps one Remote connection panel, its QR invitation, and login link while a
   try {
     const owner = await browser.newPage({ locale: ZH_BROWSER_LOCALE, viewport: { width: 1440, height: 1000 } })
     await owner.goto(fixture.authenticatedUrl)
+    await waitForRemoteSession(owner)
     await openSettings(owner, 'zh')
     const navigation = owner.getByRole('dialog', { name: '设置', exact: true })
       .getByRole('button', { name: '远程连接', exact: true })
