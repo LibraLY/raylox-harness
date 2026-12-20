@@ -2,6 +2,11 @@
 
 import { isAbsolute, join, resolve } from 'node:path'
 
+// The installer, unpacked-runtime check and final DMG path share one product identity.
+export const ZHITONG_MAC = Object.freeze({
+  appId: 'cn.zhitong.harness', productName: '智通 Harness', basename: 'zhitong-harness',
+})
+
 const APP_ROOT = resolve(import.meta.dirname, '..')
 const BUILD_ROOT = join(APP_ROOT, '.desktop-build')
 const SUPPORTED_TARGETS = new Set(['mac-arm64', 'mac-x64', 'win-x64', 'linux-x64'])
@@ -102,17 +107,19 @@ export function preparedElectronExecutable(directory, platform) {
  * Locate the executable and resources installed by electron-builder's directory target.
  * @param {string} artifacts Target artifact output directory.
  * @param {import('./desktop-build-paths.mjs').DesktopBuildTarget} target Desktop build target.
+ * @param {string | undefined} [appId] - Packaged bundle identifier for choosing the macOS executable.
  * @returns {{ executable: string, resources: string }} Paths used to smoke the assembled application.
  */
-export function unpackedDesktopPaths(artifacts, target) {
+export function unpackedDesktopPaths(artifacts, target, appId) {
   assertSupportedTarget(target)
   if (target === 'win-x64' || target === 'linux-x64') {
     const windows = target === 'win-x64'
     const root = join(artifacts, windows ? 'win-unpacked' : 'linux-unpacked')
     return { executable: join(root, windows ? 'DeepSeek Harness.exe' : 'deepseek-harness'), resources: join(root, 'resources') }
   }
-  const root = join(artifacts, target === 'mac-arm64' ? 'mac-arm64' : 'mac', 'DeepSeek Harness.app', 'Contents')
-  return { executable: join(root, 'MacOS', 'DeepSeek Harness'), resources: join(root, 'Resources') }
+  const name = appId === ZHITONG_MAC.appId ? ZHITONG_MAC.productName : 'DeepSeek Harness'
+  const root = join(artifacts, target === 'mac-arm64' ? 'mac-arm64' : 'mac', name + '.app', 'Contents')
+  return { executable: join(root, 'MacOS', name), resources: join(root, 'Resources') }
 }
 
 /**

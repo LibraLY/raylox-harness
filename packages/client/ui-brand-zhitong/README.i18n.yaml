@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/client/ui-brand-zhitong/README.md
+/:
+  en: 7a09acba2d3e04f4
+  zh: 30c4c4a03492ab9d
+/deepseek-ai-dsh-client-ui-brand-zhitong:
+  en: 8f0fd92e5249a7b0
+  zh: c17e38f31d43cb25
+/deepseek-ai-dsh-client-ui-brand-zhitong/summary:
+  en: 74aaca768eb31b36
+  zh: cfaff84432cf8d13
+/deepseek-ai-dsh-client-ui-brand-zhitong/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-client-ui-brand-zhitong/use-this-package:
+  en: ef3fd7f4e8134273
+  zh: a8dcb8bb5a466d06
+/deepseek-ai-dsh-client-ui-brand-zhitong/understand-the-implementation:
+  en: 310bee8896937523
+  zh: 7f704e6e1eaabd24
+/deepseek-ai-dsh-client-ui-brand-zhitong/further-exploration:
+  en: be51688d68e2faf0
+  zh: 815304825309d2b3
+/deepseek-ai-dsh-client-ui-brand-zhitong/model-experience:
+  en: 77dca385f01cda7f
+  zh: ca0bf3dc70fbe160
+/deepseek-ai-dsh-client-ui-brand-zhitong/model-experience/kv-cache-effect:
+  en: 063f0b515c602b90
+  zh: 157baa85996e8527
+/deepseek-ai-dsh-client-ui-brand-zhitong/known-limitations-and-deferred-work:
+  en: 3daaa23ff52f2333
+  zh: 22a99ad1a5c63dd3
+/deepseek-ai-dsh-client-ui-brand-zhitong/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

@@ -180,6 +180,8 @@
     # Workspace commands and reconnect-safe projection over Typert Remote.
     - id: workspace-controller
       name: '@deepseek-ai/dsh-api-workspace-controller'
+      config:
+        productDirectory: !!js "ctx.get('profileContext')?.name === 'desktop' ? 'zhitong-harness' : 'deepseek-harness'"
 
     # Inspection registry plus the process-global Host inspect providers that
     # every preset's `tool-cordis` row reads.
@@ -421,9 +423,9 @@
     - id: ui-chat
       name: '@deepseek-ai/dsh-client-ui-chat'
 
-    # Official occupants for the sidebar brand slots and the home whale frame layer.
-    - id: ui-brand-official
-      name: '@deepseek-ai/dsh-client-ui-brand-official'
+    # Use a single brand for both sidebar states and the new conversation.
+    - id: ui-brand-zhitong
+      name: '@deepseek-ai/dsh-client-ui-brand-zhitong'
 
     - id: ui-attachment
       name: '@deepseek-ai/dsh-client-ui-attachment'

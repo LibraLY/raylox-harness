@@ -1,6 +1,10 @@
-# DeepSeek Harness
+# 智通 Harness
 
 English | [中文](README.zh.md)
+
+This repository maintains 智通 Harness, an independent customization of [DeepSeek Harness `dsh-v0.3.0-rc.4`](https://github.com/deepseek-ai/deepseek-harness/tree/dsh-v0.3.0-rc.4). The first test build targets Apple silicon Macs. It retains the upstream client and runtime and uses a [separate branding plugin](packages/client/ui-brand-zhitong/README.md).
+
+Follow the [Mac build and manual upgrade guide](apps/desktop/packaging/README.md#local-macos-dmg-without-release-signing) to produce the 智通 DMG. The introduction and commands below describe the upstream project and its public npm packages.
 
 DeepSeek Harness (`dsh`) is an open-source agent harness developed by [DeepSeek AI](https://deepseek.com).
 

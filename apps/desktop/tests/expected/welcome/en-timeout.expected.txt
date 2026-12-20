@@ -1,5 +1,5 @@
-DeepSeek Harness
-DeepSeek Harness
+智通 Harness
+智通 Harness
 Sign in timed out
 Sign in again
 Add API Key

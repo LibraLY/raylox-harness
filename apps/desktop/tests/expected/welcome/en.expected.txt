@@ -1,6 +1,6 @@
-DeepSeek Harness
-DeepSeek Harness
-Welcome to DeepSeek Harness
-Build potential. Explore intelligence.
+智通 Harness
+智通 Harness
+Welcome to 智通 Harness
+Work with files, organize information and draft documents.
 Sign in
 Add API Key

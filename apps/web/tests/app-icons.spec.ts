@@ -16,14 +16,14 @@ describe('web install icons', () => {
     }
   })
 
-  it('crops the desktop shadow and scales only the maskable artwork', async () => {
+  it('crops the tile inset and scales only the maskable artwork', async () => {
     const source = await readFile(TILE_SOURCE, 'utf8')
     const tile = tileDocument(source)
     const maskable = maskableDocument(source)
     expect(tile).toContain('viewBox="40 32 1024 1024"')
-    expect(tile).not.toContain('<g filter="url(#filter0_d_1637_371)">')
+    expect(tile).not.toContain('<g id="install-tile">')
     expect(tile).not.toContain(`scale(${MASKABLE_ARTWORK_SCALE})`)
-    expect(tile).toContain('<g filter="url(#filter1_ddi_1637_371)">')
+    expect(tile).toContain('<g id="install-mark">')
     expect(tile).toContain(source.match(/<path\b[^>]*>/u)![0])
     expect(tile).toContain(source.match(/<defs>[\s\S]*<\/defs>/u)![0])
     expect(maskable).toContain(`transform="translate(552 544) scale(${MASKABLE_ARTWORK_SCALE}) translate(-552 -544)"`)
@@ -36,23 +36,21 @@ describe('web install icons', () => {
     expect(rounded).toContain('viewBox="40 32 1024 1024"')
     expect(rounded).toContain('<g clip-path="url(#install-tile-clip)">')
     expect(rounded).toContain('<clipPath id="install-tile-clip"><rect x="40" y="32" width="1024" height="1024" rx="230"/></clipPath>')
-    expect(rounded).not.toContain('<g filter="url(#filter0_d_1637_371)">')
+    expect(rounded).not.toContain('<g id="install-tile">')
     expect(rounded).not.toContain(`scale(${MASKABLE_ARTWORK_SCALE})`)
     expect(rounded).toContain(source.match(/<path\b[^>]*>/u)![0])
-    expect(rounded).toContain('<g filter="url(#filter1_ddi_1637_371)">')
+    expect(rounded).toContain('<g id="install-mark">')
     const corner = rounded.match(/<clipPath\b[^>]*><rect\b[^>]*\brx="([^"]+)"/u)![1]
-    const tileRects = [...macos.matchAll(/<rect\b[^>]*\bwidth="1024"[^>]*\bheight="1024"[^>]*>/gu)]
-    expect(tileRects).toHaveLength(3)
-    expect(tileRects.map(rect => rect[0].match(/\brx="([^"]+)"/u)?.[1]))
-      .toEqual([corner, corner, corner])
+    const macRadius = macos.match(/<rect width="64" height="64" rx="([^"]+)"/u)?.[1]
+    expect(Number(macRadius) / 64).toBe(Number(corner) / 1024)
   })
 
   it('clips the tile when another group precedes it', async () => {
     const source = await readFile(TILE_SOURCE, 'utf8')
     const precedingGroup = '<g><rect width="1" height="1"/></g>'
     const rounded = roundedDocument(source.replace(
-      '<g filter="url(#filter0_d_1637_371)">',
-      `${precedingGroup}<g filter="url(#filter0_d_1637_371)">`,
+      '<g id="install-tile">',
+      `${precedingGroup}<g id="install-tile">`,
     ))
     expect(rounded).toContain(`${precedingGroup}<g clip-path="url(#install-tile-clip)">`)
   })
@@ -76,8 +74,8 @@ describe('web install icons', () => {
 
   it('fails loudly on a source without the tile it transforms', () => {
     expect(() => tileDocument('')).toThrow(/no root element/)
-    expect(() => tileDocument('<svg></svg>')).toThrow(/no shadowed tile group/)
-    expect(() => maskableDocument('<svg><g filter="url(#filter0_d_1637_371)"></g></svg>'))
+    expect(() => tileDocument('<svg></svg>')).toThrow(/no install tile group/)
+    expect(() => maskableDocument('<svg><g id="install-tile"></g></svg>'))
       .toThrow(/no artwork group/)
   })
 })

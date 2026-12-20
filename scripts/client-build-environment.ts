@@ -201,13 +201,13 @@ export function resolveClientBuildEnvironment(
     if (version === undefined) {
       throw new Error(`${CLIENT_VERSION_VARIABLE} is required for the ${profile} client build profile`)
     }
+    const identity = { DSH_CLIENT_COMMIT_HASH: commitHash, DSH_CLIENT_VERSION: version }
+    if (profile === 'official') return { ...identity, ...OFFICIAL_CLIENT_BUILD_ENVIRONMENT }
     return {
-      DSH_CLIENT_COMMIT_HASH: commitHash,
-      DSH_CLIENT_VERSION: version,
-      ...(profile === 'official' ? OFFICIAL_CLIENT_BUILD_ENVIRONMENT : {
-        DSH_CLIENT_BUILD_PROFILE: 'local',
-        ...(environment.DSH_CLIENT_GIT_DIRTY === 'true' ? { DSH_CLIENT_GIT_DIRTY: 'true' } : {}),
-      }),
+      ...identity,
+      DSH_CLIENT_BUILD_PROFILE: 'local',
+      DSH_CLIENT_TITLE: '智通 Harness',
+      ...(environment.DSH_CLIENT_GIT_DIRTY === 'true' ? { DSH_CLIENT_GIT_DIRTY: 'true' } : {}),
     }
   }
   throw new Error(`unknown client build profile ${JSON.stringify(profile)}; expected "official" or "local"`)

@@ -203,16 +203,21 @@ Run `pnpm install --frozen-lockfile`, then `pnpm run package:desktop:win:x64:uns
 
 ## Local macOS DMG without release signing
 
-After `pnpm install`, run one command from the repository root. No `.env.macos`, Apple account, certificate, or update service configuration is required:
+The internal 智通 Harness build targets Apple silicon Macs. Use the repository's pinned Node.js and pnpm versions and run these commands at the repository root. No `.env.macos`, Apple account or release certificate is required.
 
 ```sh
+pnpm install --frozen-lockfile
+pnpm run package:desktop:mac:arm64:unsigned --check
 pnpm run package:desktop:mac:arm64:unsigned
-pnpm run package:desktop:mac:x64:unsigned
 ```
 
-Add `--check` to validate local configuration and tools without building, or `--dir` to stop at the unpacked application. The DMG is `apps/desktop/.desktop-build/targets/<target>/unsigned-artifacts/deepseek-harness-<version>-mac-<arch>-unsigned.dmg`. After all checks pass, the command prints `DMG:` followed by its absolute path. Open it and copy the application to a local test directory.
+After the build and runtime checks pass, the command prints the full DMG path. The default output is `apps/desktop/.desktop-build/targets/mac-arm64/unsigned-artifacts/zhitong-harness-<version>-mac-arm64-unsigned.dmg`. Use `--build-version` to distinguish test builds. Use `--dir` for the unpacked application alone.
 
-These commands ignore `.env.macos` and inherited release settings, use `com.deepseek.harness` as the app ID, and omit automatic-update and mandatory-update configuration. Build tools, standard network proxies, and `DSH_DESKTOP_NPM_REGISTRY` remain available from the shell. They skip Developer ID signing, Apple notarization, temporary signing keychains, and notarization proxy changes. Electron receives a local ad-hoc signature without certificates so the modified executable can run; the DMG is unsigned. Both preparation and the assembled application still run runtime integrity and smoke checks. Local builds omit update feeds, ZIPs, and release completion records, and the upload commands cannot publish them. macOS may require approval in System Settings → Privacy & Security to open an unnotarized application. These builds stage no Computer Use helper, so Computer Use reports the missing helper when it prepares.
+Open the DMG and drag **智通 Harness.app** to Applications. For upgrades, quit the application first, drag the new copy to the same location and choose Replace. **智通 Harness → Manual update…** displays the installed version and instructions. This build never downloads upstream application updates.
+
+The bundle identifier is `cn.zhitong.harness` and the URL scheme handles `zhitong-harness://open`. Desktop preferences default to `~/Library/Application Support/智通 Harness` and runtime data to `~/.zhitong-harness`. The first workspace uses `zhitong-harness/default-workspace` inside the system Documents folder. Existing workspaces keep their paths. An explicit `DSH_HOME` overrides the runtime default.
+
+The build ignores inherited release settings and retains standard network proxies and `DSH_DESKTOP_NPM_REGISTRY`. The application has an ad hoc signature. The DMG is unsigned and Apple has not notarized the application. macOS or organization policy may restrict launch. The Computer Use helper is omitted. Keep the license and third-party notices in the application's `licenses/` resources directory.
 
 <a id="macos-release-signing"></a>
 

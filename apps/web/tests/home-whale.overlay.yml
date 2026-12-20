@@ -1,0 +1,6 @@
+# Exercise the upstream decoration in isolation, without enabling two home frames at once.
+- id: ui-brand-zhitong
+  disabled: true
+- insert:
+    - id: ui-brand-official
+      name: '@deepseek-ai/dsh-client-ui-brand-official'

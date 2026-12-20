@@ -129,6 +129,30 @@ describe('installer preparation preserves application dependencies', () => {
     }
   })
 
+  it('ships an isolated Apple silicon DMG with manual upgrades and license notices', async () => {
+    const { createElectronBuilderConfig } = await import('../scripts/electron-builder-config.mjs')
+    const { localUnsignedPackageEnvironment } = await import('../scripts/desktop-package-environment.mjs')
+    const { unpackedDesktopPaths } = await import('../scripts/desktop-build-paths.mjs')
+    const environment = localUnsignedPackageEnvironment({}, 'mac-arm64')
+    const config = createElectronBuilderConfig(environment, 'darwin', 'arm64')
+    expect(config).toMatchObject({
+      appId: 'cn.zhitong.harness', productName: '智通 Harness',
+      artifactName: 'zhitong-harness-${version}-${os}-${arch}-unsigned.${ext}',
+      protocols: [{ name: '智通 Harness', schemes: ['zhitong-harness'] }],
+      extraMetadata: {
+        name: 'zhitong-harness', productName: '智通 Harness', author: { name: '智通 Harness' }, zhitongManualUpdates: true,
+      },
+      publish: null,
+      mac: { target: ['dmg'], identity: '-', notarize: false, hardenedRuntime: true },
+    })
+    expect(config.extraMetadata).not.toHaveProperty('dshMandatoryUpdatePolicy')
+    expect(config.extraResources).toEqual(expect.arrayContaining([
+      expect.objectContaining({ to: 'licenses/LICENSE' }), expect.objectContaining({ to: 'licenses/THIRD_PARTY_NOTICES.md' }),
+    ]))
+    const paths = unpackedDesktopPaths('out', 'mac-arm64', config.appId)
+    expect(paths.executable).toBe(join('out', 'mac-arm64', '智通 Harness.app', 'Contents', 'MacOS', '智通 Harness'))
+  })
+
   it('names unsigned Windows artifacts so they cannot pass for release builds', async () => {
     const { createElectronBuilderConfig } = await import('../scripts/electron-builder-config.mjs')
     const config = createElectronBuilderConfig({

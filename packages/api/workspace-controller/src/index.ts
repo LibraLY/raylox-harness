@@ -39,6 +39,8 @@ export { DirectoryPickerController } from './directory-picker.ts'
 export interface Config {
   /** Override the system Documents directory with a fully qualified path. */
   documentsDirectory?: string
+  /** Product subdirectory used only when creating the first Workspace. */
+  productDirectory?: 'deepseek-harness' | 'zhitong-harness'
   /** Maximum duration of the operating system's Documents lookup. */
   documentsLookupTimeoutMs?: number
 }
@@ -59,6 +61,7 @@ export class WorkspaceController extends TypertRemoteService {
 
   static Config: z<Config, ResolvedConfig> = z.object({
     documentsDirectory: z.string(),
+    productDirectory: z.union([z.const('deepseek-harness'), z.const('zhitong-harness')]),
     documentsLookupTimeoutMs: z.natural().min(1).default(10_000),
   })
 
@@ -107,7 +110,7 @@ export class WorkspaceController extends TypertRemoteService {
     const workspace = await this.ctx.workspaceRegistry.initializeDefault(async () => {
       const timeout = AbortSignal.timeout(this.config.documentsLookupTimeoutMs)
       return await defaultWorkspaceDirectory(
-        this.config.documentsDirectory, AbortSignal.any([signal, timeout]),
+        this.config.documentsDirectory, AbortSignal.any([signal, timeout]), { productDirectory: this.config.productDirectory },
       )
     })
     return workspace === undefined ? undefined : { workspace: workspaceView(workspace) }

@@ -189,6 +189,8 @@ const harness = await vi.hoisted(async () => {
   const app = Object.assign(new EventEmitter(), {
     isPackaged: true,
     name: 'Desktop test',
+    commandLine: { hasSwitch: vi.fn(() => true) },
+    setPath: vi.fn(),
     whenReady: () => Promise.resolve(),
     getLocale: (): string => 'en-US',
     getPreferredSystemLanguages: () => ['en-US'],
@@ -277,6 +279,7 @@ const harness = await vi.hoisted(async () => {
     get dialogShown() { return dialogShown }, get quitCompleted() { return quitCompleted },
     get policyBlocked() { return policyBlocked },
     packageChannel: undefined as string | undefined,
+    manualUpdates: false,
     get embeddedPolicy() { return embeddedPolicy },
     set embeddedPolicy(value: unknown) { embeddedPolicy = value },
     nextNavigation() { navigated = deferred(); return navigated.promise },
@@ -365,7 +368,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
   return { ...original, readFile: vi.fn((path: Parameters<typeof original.readFile>[0], encoding?: 'utf8') => {
     if (path === join('desktop-test-app', 'package.json')) {
       return Promise.resolve(JSON.stringify({ dshDesktopAppId: 'com.deepseek.dsh', dshMandatoryUpdatePolicy: harness.embeddedPolicy,
-        dshDesktopUpdateChannel: harness.packageChannel }))
+        zhitongManualUpdates: harness.manualUpdates, dshDesktopUpdateChannel: harness.packageChannel }))
     }
     return encoding === undefined ? original.readFile(path) : original.readFile(path, encoding)
   }) }
@@ -497,6 +500,7 @@ beforeEach(() => {
   testAuth.login.mockResolvedValue('cancelled')
   vi.useFakeTimers()
   harness.reset()
+  harness.manualUpdates = false
   const userData = mkdtempSync(join(tmpdir(), 'dsh-main-user-data-'))
   onTestFinished(() => { rmSync(userData, { recursive: true, force: true }) })
   harness.app.getPath.mockImplementation(name => name === 'userData' ? userData : join(userData, `desktop-test-${name}`))
@@ -969,7 +973,7 @@ describe('desktop main startup', () => {
     await vi.advanceTimersByTimeAsync(0)
     const zh = locale === 'zh-CN'
     expect(harness.dialog.showMessageBox).toHaveBeenLastCalledWith(expect.objectContaining({
-      type: 'info', title: zh ? '关于 DeepSeek Harness' : 'About DeepSeek Harness', message: 'DeepSeek Harness',
+      type: 'info', title: zh ? '关于 智通 Harness' : 'About 智通 Harness', message: '智通 Harness',
       detail: zh ? '版本 V1.0.0' : 'Version V1.0.0', buttons: [zh ? '确定' : 'OK'], cancelId: 0,
     }))
     // A dialog that cannot open is logged, not surfaced as an unhandled rejection.
@@ -1478,7 +1482,7 @@ describe('desktop main startup', () => {
     expect(() => handler(event, 'application', NaN, 34)).toThrow('invalid popup request')
     const application = handler(event, 'application', 48, 34)
     expect(harness.menu.buildFromTemplate.mock.lastCall![0].map(item => item.label ?? item.type)).toEqual([
-      '关于 DeepSeek Harness', 'separator', '设置…', 'separator', '检查更新…', '管理 dsh 命令…', 'separator', zh.toggleDevToolsMenu, 'separator', '退出',
+      '关于 智通 Harness', 'separator', '设置…', 'separator', '检查更新…', '管理 zhitong 命令…', 'separator', zh.toggleDevToolsMenu, 'separator', '退出',
     ])
     expect(harness.popup.mock.lastCall![0]).toMatchObject({ window, x: 48, y: 34 })
     expect(harness.popup.mock.lastCall![0].callback).toBeTypeOf('function')
@@ -1767,6 +1771,37 @@ describe('desktop main startup', () => {
     window.webContents.emit('will-navigate', internal, 'dsh-app://app/session/task-1')
     expect(internal.preventDefault).not.toHaveBeenCalled()
     expect(harness.openExternal).not.toHaveBeenCalled()
+  })
+
+  it('uses an independent profile and only offers manual upgrades in a Zhitong installation', async () => {
+    vi.stubGlobal('process', { ...process, platform: 'darwin', arch: 'arm64' })
+    vi.stubEnv('DSH_HOME', undefined)
+    harness.app.commandLine.hasSwitch.mockReturnValueOnce(false)
+    const previousName = harness.app.name
+    harness.app.name = '智通 Harness'
+    onTestFinished(() => { harness.app.name = previousName })
+    harness.manualUpdates = true
+    harness.embeddedPolicy = { origin: 'https://policy.example.com', allowedPageOrigins: ['https://downloads.example.com'] }
+    const request = vi.fn<typeof fetch>()
+    vi.stubGlobal('fetch', request)
+    await readyForUpdate()
+    expect(harness.app.setPath).toHaveBeenCalledWith('userData', join(harness.app.getPath('appData'), '智通 Harness'))
+    expect(process.env.DSH_HOME).toBe(join(harness.app.getPath('home'), '.zhitong-harness'))
+    expect(harness.app.setAsDefaultProtocolClient).toHaveBeenCalledWith('zhitong-harness')
+    expect(harness.app.setAsDefaultProtocolClient).not.toHaveBeenCalledWith('dsh')
+    const entries = applicationMenuItems()
+    expect(entries.some(item => item.label === en.checkUpdatesMenu)).toBe(false)
+    const instructions = entries.find(item => item.label === en.manualUpdateMenu)!.click as () => void
+    instructions()
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(harness.dialog.showMessageBox.mock.calls.some(call => call.some((arg: { detail?: string }) =>
+      arg.detail?.includes('1.0.0') && arg.detail.includes('DMG')))).toBe(true)
+    for (const channel of [DESKTOP_IPC.updatesChannelGet, DESKTOP_IPC.updatesChannelSet, DESKTOP_IPC.updatesChannelUnlock,
+      DESKTOP_IPC.updatesStatus, DESKTOP_IPC.updatesOpen]) {
+      expect(harness.handlers.has(channel)).toBe(false)
+    }
+    expect(harness.updateCheck).not.toHaveBeenCalled()
+    expect(request).not.toHaveBeenCalled()
   })
 
   async function readyForUpdate() {

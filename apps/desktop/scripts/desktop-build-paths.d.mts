@@ -1,5 +1,8 @@
 import type { DesktopAutoUpdateTarget } from '@deepseek-ai/dsh-desktop-publisher/desktop-auto-update-environment.mjs'
 
+/** Product identity shared by Apple silicon package steps. */
+export const ZHITONG_MAC: Readonly<{ appId: string; productName: string; basename: string }>
+
 /** Targets supported by the local packaging pipeline. */
 export type DesktopBuildTarget = DesktopAutoUpdateTarget | 'linux-x64'
 
@@ -65,9 +68,10 @@ export function preparedElectronExecutable(directory: string, platform: 'darwin'
  * Locate the executable and resources installed by electron-builder's directory target.
  * @param artifacts Target artifact output directory.
  * @param target Desktop build target.
+ * @param [appId] - Packaged bundle identifier for choosing the macOS executable.
  * @returns Paths used to smoke the assembled application.
  */
-export function unpackedDesktopPaths(artifacts: string, target: DesktopBuildTarget): { executable: string, resources: string }
+export function unpackedDesktopPaths(artifacts: string, target: DesktopBuildTarget, appId?: string): { executable: string, resources: string }
 
 /**
  * Resolve the paths owned by the target selected in a packaging environment.

@@ -1,6 +1,6 @@
-DeepSeek Harness
-DeepSeek Harness
-欢迎使用 DeepSeek Harness
-组装无限可能，共探智能上限
+智通 Harness
+智通 Harness
+欢迎使用 智通 Harness
+整理资料、分析文件、起草文档
 登录
 添加 API Key

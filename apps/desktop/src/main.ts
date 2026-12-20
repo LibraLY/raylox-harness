@@ -73,6 +73,15 @@ import { DesktopQuitConfirmation } from './quit-confirmation.ts'
 import { DesktopTray } from './tray.ts'
 import { DesktopBackgroundNotice } from './background-notice.ts'
 
+// Establish the desktop home before profile locks, locale and the Host read it.
+const zhitongMac = app.isPackaged && process.platform === 'darwin' && app.name === '智通 Harness'
+if (zhitongMac) {
+  if (!app.commandLine.hasSwitch('user-data-dir')) {
+    app.setPath('userData', join(app.getPath('appData'), '智通 Harness'))
+  }
+  if (!process.env.DSH_HOME?.trim()) process.env.DSH_HOME = join(app.getPath('home'), '.zhitong-harness')
+}
+
 let focusPrimaryWindow = (): void => {}
 let stopForRecovery = async (): Promise<void> => { await stopOperationReports() }
 let shuttingDown = false
@@ -265,7 +274,7 @@ function platformLoginUrl(authorizeUrl: string): string {
   return url.href
 }
 
-function createWindow(preload: string, show = false, primary = false): BrowserWindow {
+function createWindow(preload: string, show = false, primary = false, manualUpdates = false): BrowserWindow {
   const window = new BrowserWindow({
     width: 1280,
     height: 820,
@@ -294,6 +303,7 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
     } : {}),
     webPreferences: {
       preload,
+      ...(manualUpdates ? { additionalArguments: ['--zhitong-manual-updates'] } : {}),
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
@@ -727,6 +737,8 @@ async function main(): Promise<void> {
   }
 
   const manifest: unknown = JSON.parse(await readFile(join(app.getAppPath(), 'package.json'), 'utf8'))
+  const manualUpdates = typeof manifest === 'object' && manifest !== null
+    && 'zhitongManualUpdates' in manifest && manifest.zhitongManualUpdates === true
   const defaultChannel = typeof manifest === 'object' && manifest !== null
     && 'dshDesktopUpdateChannel' in manifest && manifest.dshDesktopUpdateChannel === 'develop' ? 'develop' : 'stable'
   const channelSettings = new DesktopUpdateSettings(app.getPath('userData'), defaultChannel)
@@ -797,7 +809,7 @@ async function main(): Promise<void> {
       }
       return true
     },
-    undefined, undefined, undefined,
+    undefined, manualUpdates ? () => false : undefined, undefined,
     (success, reason) => { void track('desktop_upgrade_download_result', { is_success: success, ...reason === undefined ? {} : { error_reason: reason } }) },
     updateChannel,
     undefined,
@@ -947,10 +959,6 @@ async function main(): Promise<void> {
     windowsLanguage = locale.id
     refreshApplicationMenu()
   })
-  ipcMain.handle(DESKTOP_IPC.updatesChannelGet, (event) => {
-    assertProductSender(event)
-    return channelState
-  })
   let channelRequests = 0
   const changeChannel = async (channel: unknown, unlock: boolean): Promise<DesktopChannelChangeResult> => {
     if (!isDesktopUpdateChannel(channel)) throw new Error('desktop update: unsupported channel')
@@ -997,18 +1005,28 @@ async function main(): Promise<void> {
       return { kind: 'failed', state, reason: channelSaveFailure(error) }
     }
   }
-  ipcMain.handle(DESKTOP_IPC.updatesChannelSet, (event, channel: unknown) => {
-    assertProductSender(event)
-    return changeChannel(channel, false)
-  })
-  ipcMain.handle(DESKTOP_IPC.updatesChannelUnlock, (event) => {
-    assertProductSender(event)
-    return changeChannel('nightly', true)
-  })
-  ipcMain.handle(DESKTOP_IPC.updatesStatus, (event) => {
-    assertProductSender(event)
-    return updatePresentation(updates.state)
-  })
+  if (!manualUpdates) {
+    ipcMain.handle(DESKTOP_IPC.updatesChannelGet, (event) => {
+      assertProductSender(event)
+      return channelState
+    })
+    ipcMain.handle(DESKTOP_IPC.updatesChannelSet, (event, channel: unknown) => {
+      assertProductSender(event)
+      return changeChannel(channel, false)
+    })
+    ipcMain.handle(DESKTOP_IPC.updatesChannelUnlock, (event) => {
+      assertProductSender(event)
+      return changeChannel('nightly', true)
+    })
+    ipcMain.handle(DESKTOP_IPC.updatesStatus, (event) => {
+      assertProductSender(event)
+      return updatePresentation(updates.state)
+    })
+    ipcMain.handle(DESKTOP_IPC.updatesOpen, async (event) => {
+      assertProductSender(event)
+      await openUpdatePrompt()
+    })
+  }
   ipcMain.handle(DESKTOP_IPC.deviceInfo, (event) => {
     assertProductSender(event)
     return readDeviceInfo()
@@ -1036,10 +1054,6 @@ async function main(): Promise<void> {
   })
   ipcMain.on(DESKTOP_IPC.sharedTextureReleased, (event, id: unknown) => {
     if (fromProductDocument(event) && typeof id === 'number') textures.rendererReleased(id)
-  })
-  ipcMain.handle(DESKTOP_IPC.updatesOpen, async (event) => {
-    assertProductSender(event)
-    await openUpdatePrompt()
   })
 
   let configurationPrompt: Promise<void> | undefined
@@ -1092,6 +1106,15 @@ async function main(): Promise<void> {
   let policyAuthenticationQueued = false
   /** Present check results only while their captured channel revision remains current. */
   const openUpdatePrompt = (manual = false): Promise<void> => {
+    if (manualUpdates) {
+      promptOperation ??= ordinaryMessageBox({
+        type: 'info', title: locale.messages.manualUpdateMenu, message: locale.messages.aboutProduct,
+        detail: formatDesktopMessage(locale.messages.manualUpdateDetail, { version: app.getVersion() }),
+        buttons: [locale.messages.updateAcknowledge], cancelId: 0,
+      }).then(() => {}).catch((error: unknown) => { console.error(error) })
+        .finally(() => { promptOperation = undefined })
+      return promptOperation
+    }
     if (channelState?.error !== undefined) {
       return showConfigurationError()
     }
@@ -1231,6 +1254,7 @@ async function main(): Promise<void> {
   }
 
   const automaticCheck = (): void => {
+    if (manualUpdates) return
     if (!quitting) void mandatoryPolicy?.check('foreground-or-resume').catch((error: unknown) => { console.error(error) })
     if (!quitting) void updateSchedule.check().catch((error: unknown) => { console.error(error) })
   }
@@ -1244,7 +1268,7 @@ async function main(): Promise<void> {
   const applicationIconPath = development ? join(app.getAppPath(), 'resources', 'icon-windows.png')
     : join(process.resourcesPath, 'icon.png')
   app.setAboutPanelOptions({
-    applicationName: 'DeepSeek Harness',
+    applicationName: locale.messages.aboutProduct,
     applicationVersion: app.getVersion(),
     // The release has no separate build number; omit Electron's bundle version.
     version: '',
@@ -1297,7 +1321,10 @@ async function main(): Promise<void> {
     shortcuts.settingsMenuItem(currentDesktopLocale().messages.settingsMenu,
       enteredWorkspace && !isMandatory(), () => { focusPrimaryWindow() }),
     { type: 'separator' },
-    { label: currentDesktopLocale().messages.checkUpdatesMenu, click: () => { void openUpdatePrompt(true) } },
+    {
+      label: manualUpdates ? currentDesktopLocale().messages.manualUpdateMenu : currentDesktopLocale().messages.checkUpdatesMenu,
+      click: () => { void openUpdatePrompt(true) },
+    },
     ...process.platform === 'darwin' || process.platform === 'win32'
       ? [{ label: currentDesktopLocale().messages.cliCommandMenu, click: () => { void commandManager.show() } }] : [],
     { type: 'separator' },
@@ -1409,7 +1436,7 @@ async function main(): Promise<void> {
     }
   }
   const createMainWindow = (): BrowserWindow => {
-    const window = createWindow(appPreload, false, true)
+    const window = createWindow(appPreload, false, true, manualUpdates)
     mainWindow = window
     browserGuests.bind(window, (guest, name) => shortcuts.attachGuest(window, guest, name))
     shortcuts.attach(window)
@@ -1586,10 +1613,14 @@ async function main(): Promise<void> {
     window.focus()
   }
 
-  if (app.isPackaged || process.env.DSH_DESKTOP_DEV_APP === '1') app.setAsDefaultProtocolClient('dsh')
+  const developmentApp = process.env.DSH_DESKTOP_DEV_APP === '1' && !app.isPackaged
+  let externalScheme = 'dsh'
+  if (zhitongMac) externalScheme = 'zhitong-harness'
+  else if (developmentApp) externalScheme = 'zhitong-harness-dev'
+  if (app.isPackaged || developmentApp) app.setAsDefaultProtocolClient(externalScheme)
   app.on('open-url', (event, url) => {
     event.preventDefault()
-    if (url === 'dsh://open' || url === 'dsh://open/') focusPrimaryWindow()
+    if (url === externalScheme + '://open' || url === externalScheme + '://open/') focusPrimaryWindow()
   })
 
   app.on('activate', (_event, hasVisibleWindows) => {
@@ -1652,7 +1683,7 @@ async function main(): Promise<void> {
   const policyInput: unknown = app.isPackaged
     ? ('dshMandatoryUpdatePolicy' in manifest ? manifest.dshMandatoryUpdatePolicy : undefined)
     : developmentPolicy === undefined ? undefined : JSON.parse(developmentPolicy) as unknown
-  const policyConfig = resolveDesktopPolicyConfig(policyInput, !app.isPackaged)
+  const policyConfig = manualUpdates ? undefined : resolveDesktopPolicyConfig(policyInput, !app.isPackaged)
   if (policyConfig !== undefined) {
     if (policyConfig.authentication === 'feishu-test') {
       policyAuth = new DesktopPolicyTestAuth(policyConfig.origin, policyConfig.allowedAuthOrigins, locale,

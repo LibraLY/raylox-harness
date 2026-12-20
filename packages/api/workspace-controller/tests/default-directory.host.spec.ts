@@ -14,6 +14,13 @@ describe('system Documents directory', () => {
     expect(run).toHaveBeenCalledWith(command, expect.any(Array), signal, 'hidden')
   })
 
+  it('isolates the branded workspace under the same macOS Documents directory', async () => {
+    const run = vi.fn<NativeCommandRunner>(async () => ({ stdout: '/Users/a/文档/\n', stderr: '' }))
+    await expect(defaultWorkspaceDirectory(undefined, new AbortController().signal, {
+      platform: 'darwin', run, productDirectory: 'zhitong-harness',
+    })).resolves.toBe('/Users/a/文档/zhitong-harness/default-workspace')
+  })
+
   it('uses the configured directory without a system lookup', async () => {
     const run = vi.fn<NativeCommandRunner>()
     await expect(defaultWorkspaceDirectory('/documents', new AbortController().signal, { platform: 'linux', run }))

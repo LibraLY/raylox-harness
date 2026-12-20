@@ -5,8 +5,9 @@ import { posix, win32 } from 'node:path'
 import { runNativeCommand, type NativeCommandRunner } from '@deepseek-ai/dsh-native-command'
 import { DEFAULT_WORKSPACE_DIRECTORY } from './default-workspace.ts'
 
-/** Platform observations replaceable in directory-resolution tests. */
-interface DocumentsDirectoryInternals {
+interface DocumentsDirectoryOptions {
+  /** Namespace for the product's first workspace under Documents. */
+  readonly productDirectory?: 'deepseek-harness' | 'zhitong-harness' | undefined
   readonly platform?: NodeJS.Platform
   readonly home?: string
   readonly run?: NativeCommandRunner
@@ -31,20 +32,20 @@ export function validateDocumentsDirectory(directory: string, platform: NodeJS.P
  * Resolve the first-use directory on the Host without creating files.
  * @param documentsDirectory - explicit deployment override for the system Documents directory.
  * @param signal - caller lifetime and lookup deadline.
- * @param internals - platform facts and native command runner.
+ * @param options - product directory, platform facts and native command runner.
  * @returns the absolute candidate path.
  */
 export async function defaultWorkspaceDirectory(
   documentsDirectory: string | undefined,
   signal: AbortSignal,
-  internals: DocumentsDirectoryInternals = {},
+  options: DocumentsDirectoryOptions = {},
 ): Promise<string> {
-  const platform = internals.platform ?? process.platform
+  const platform = options.platform ?? process.platform
   const paths = platform === 'win32' ? win32 : posix
   signal.throwIfAborted()
   let directory = documentsDirectory
   if (directory === undefined) {
-    const run = internals.run ?? runNativeCommand
+    const run = options.run ?? runNativeCommand
     let stdout: string
     switch (platform) {
       case 'darwin':
@@ -68,11 +69,11 @@ export async function defaultWorkspaceDirectory(
     }
     directory = stdout.replace(/[\r\n]+$/, '')
     // XDG reports the home directory when this user directory is disabled.
-    if (directory === '' || (platform === 'linux' && paths.normalize(directory) === (internals.home ?? homedir()))) {
+    if (directory === '' || (platform === 'linux' && paths.normalize(directory) === (options.home ?? homedir()))) {
       throw new Error('system Documents directory is unavailable')
     }
   }
   directory = validateDocumentsDirectory(directory, platform)
   signal.throwIfAborted()
-  return paths.join(directory, 'deepseek-harness', DEFAULT_WORKSPACE_DIRECTORY)
+  return paths.join(directory, options.productDirectory ?? 'deepseek-harness', DEFAULT_WORKSPACE_DIRECTORY)
 }

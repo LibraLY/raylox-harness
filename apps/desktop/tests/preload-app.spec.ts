@@ -24,6 +24,15 @@ beforeEach(() => {
 })
 afterEach(() => { document.body.replaceChildren(); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.clearAllMocks(); vi.resetModules() })
 
+it('keeps desktop tools but omits the online update bridge for manual installations', async () => {
+  vi.stubGlobal('location', new URL('dsh-app://app/'))
+  vi.stubGlobal('process', { ...process, argv: ['desktop', '--zhitong-manual-updates'] })
+  await import('../src/preload-app.ts')
+  const product: unknown = electron.contextBridge.exposeInMainWorld.mock.calls.find(([name]) => name === 'dshDesktop')?.[1]
+  expect(product).toHaveProperty('fileActions')
+  expect(product).not.toHaveProperty('updates')
+})
+
 it('reads only native login API-key presence through the onboarding bridge', async () => {
   vi.stubGlobal('location', new URL('dsh-app://app/'))
   electron.ipcRenderer.invoke.mockResolvedValueOnce(true)

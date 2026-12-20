@@ -1,23 +1,4 @@
-/**
- * Render the install icons of the Web application from the official
- * application tile.
- *
- * This script rasterizes the official application tile
- * (`apps/desktop/resources/icon.svg`) into the committed PNGs under `public/`.
- * The bare favicon has no background, and its edge-to-edge fins can be cropped
- * by a launcher mask. The tile's drop shadow belongs to a desktop window, so
- * every install variant crops it. The generic 192px and 512px icons have
- * transparent rounded corners matching the macOS tile. Safari prefers the
- * linked Apple touch icon, which stays square for system masking. The maskable
- * variant scales the whale inside the platform's safe zone while retaining
- * the tile's own gradient to the edges, so no platform mask meets a seam.
- *
- * The committed PNGs are the output; rerun
- * `pnpm --filter @deepseek-ai/dsh-web-frontend run render:app-icons` after the
- * tile artwork changes.
- * @module render-app-icons
- */
-
+/** Render Web install icons from the Zhitong tile. Only the glyph scales for masked launchers. */
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -35,7 +16,7 @@ const TILE_EDGE = 1024
 /** Corner radius in source units, matching `apps/desktop/resources/icon-macos.svg`. */
 const TILE_CORNER_RADIUS = 230
 
-/** Tile inset in the source canvas: the drop shadow occupies the surrounding band. */
+/** Tile inset in the source canvas: the Web crop removes this padding. */
 const TILE_INSET = { x: 40, y: 32 } as const
 
 /** Tile centre in source units, the fixed point of the maskable scale. */
@@ -47,12 +28,7 @@ const SOURCE_DENSITY = 72
 /** Samples per output pixel along each axis before reduction. */
 const RENDER_SCALE = 4
 
-/**
- * Fraction of a maskable icon the artwork keeps: the platform may crop the
- * border outside it. The tile's own ink reaches 0.461 of its edge from the
- * centre, so 0.868 is the largest scale a circular mask still shows whole;
- * `pwa-manifest.e2e.ts` checks the committed artwork against that circle.
- */
+/** Keep an extra margin for launcher masks around the folded Z. */
 export const MASKABLE_ARTWORK_SCALE = 0.82
 
 /** Radius a platform mask is guaranteed to show, as a fraction of the icon edge. */
@@ -64,11 +40,11 @@ const SOURCE_ROOT = /^<svg[^>]*>/u
 /** Source definitions element, including attributes preserved during clip insertion. */
 const SOURCE_DEFINITIONS = /<defs(?:\s[^>]*)?>/u
 
-/** The tile group's drop shadow; stripped because a launcher icon has no window around it. */
-const TILE_SHADOW_GROUP = '<g filter="url(#filter0_d_1637_371)">'
+/** Root group to clip for rounded icons. */
+const TILE_GROUP = '<g id="install-tile">'
 
-/** The whale group inside the tile; the only element a maskable icon scales. */
-const TILE_ARTWORK_GROUP = '<g filter="url(#filter1_ddi_1637_371)">'
+/** The glyph group inside the tile; the only element a maskable icon scales. */
+const TILE_ARTWORK_GROUP = '<g id="install-mark">'
 
 /** One committed install icon: the manifest or link member it serves and its edge in pixels. */
 export interface AppIconVariant {
@@ -110,10 +86,10 @@ function reparent(source: string, tileGroup = '<g>'): string {
   const trimmed = source.trim()
   const root = SOURCE_ROOT.exec(trimmed)
   if (root === null) throw new Error('app icons: the tile source has no root element')
-  if (!trimmed.includes(TILE_SHADOW_GROUP)) throw new Error('app icons: the tile source has no shadowed tile group')
+  if (!trimmed.includes(TILE_GROUP)) throw new Error('app icons: the tile source has no install tile group')
   if (!trimmed.includes(TILE_ARTWORK_GROUP)) throw new Error('app icons: the tile source has no artwork group')
   if (!SOURCE_DEFINITIONS.test(trimmed)) throw new Error('app icons: the tile source has no definitions element')
-  return `${croppedRoot()}${trimmed.slice(root[0].length).replace(TILE_SHADOW_GROUP, tileGroup)}`
+  return `${croppedRoot()}${trimmed.slice(root[0].length).replace(TILE_GROUP, tileGroup)}`
 }
 
 /**
@@ -141,7 +117,7 @@ export function roundedDocument(source: string): string {
 /**
  * Rewrite the tile source into a maskable icon. The tile keeps its own gradient
  * and extent, so the icon's border is the real tile rather than an extension;
- * only the whale scales into the safe zone a platform mask may crop.
+ * only the mark scales into the safe zone a platform mask may crop.
  * @param source - complete `icon.svg` document.
  * @returns an SVG document whose artwork survives a circular mask whole.
  */

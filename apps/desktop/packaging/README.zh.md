@@ -203,16 +203,21 @@ pnpm run package:desktop:win:x64:unsigned
 
 ## 无发布签名的本地 macOS DMG
 
-执行 `pnpm install` 后，在仓库根目录运行一条命令即可，无需 `.env.macos`、Apple 账号、证书或更新服务配置：
+智通 Harness 内测版面向搭载 Apple 芯片的 Mac。使用仓库指定版本的 Node.js 和 pnpm，在仓库根目录运行以下命令。无需 `.env.macos`、Apple 账号或发布证书。
 
 ```sh
+pnpm install --frozen-lockfile
+pnpm run package:desktop:mac:arm64:unsigned --check
 pnpm run package:desktop:mac:arm64:unsigned
-pnpm run package:desktop:mac:x64:unsigned
 ```
 
-添加 `--check` 仅验证本地配置和工具而不构建，或添加 `--dir` 只生成解包应用。DMG 路径为 `apps/desktop/.desktop-build/targets/<target>/unsigned-artifacts/deepseek-harness-<version>-mac-<arch>-unsigned.dmg`。所有检查通过后，命令打印 `DMG:` 及其绝对路径。打开后将应用复制到本地测试目录。
+构建和运行时检查通过后，终端会显示 DMG 的完整路径。默认产物为 `apps/desktop/.desktop-build/targets/mac-arm64/unsigned-artifacts/zhitong-harness-<version>-mac-arm64-unsigned.dmg`。使用 `--build-version` 为内测包指定不同版本。`--dir` 只生成解包应用。
 
-这些命令忽略 `.env.macos` 和继承的发布配置，使用 `com.deepseek.harness` 作为应用 ID，并省略自动更新和强制更新配置。构建工具、标准网络代理与 `DSH_DESKTOP_NPM_REGISTRY` 仍可从 shell 提供。它们跳过 Developer ID 签名、Apple 公证、临时签名钥匙串和公证代理修改。Electron 使用无需证书的本地 ad-hoc 签名，以便修改后的可执行文件能够运行；DMG 不签名。准备阶段和组装后的应用仍执行运行时完整性与冒烟检查。本地构建不生成更新源、ZIP 或发布完成记录，上传命令无法发布这些产物。macOS 可能要求在“系统设置 → 隐私与安全性”中批准打开未经公证的应用。这类构建不放入 Computer Use helper，Computer Use 准备时会报告 helper 缺失。
+打开 DMG，将 **智通 Harness.app** 拖入“应用程序”。升级前先完全退出应用，再将新版拖到同一位置并选“替换”。**智通 Harness → 手动升级…** 会显示当前版本和操作说明。此版本不会从上游下载更新。
+
+应用标识符为 `cn.zhitong.harness`，链接协议为 `zhitong-harness://open`。默认情况下，桌面设置在 `~/Library/Application Support/智通 Harness`，运行时数据在 `~/.zhitong-harness`，首次创建的工作区在系统“文稿”目录的 `zhitong-harness/default-workspace` 中。已有工作区保留原路径。显式设置 `DSH_HOME` 会覆盖默认运行时路径。
+
+构建会忽略继承的发布设置，保留标准网络代理和 `DSH_DESKTOP_NPM_REGISTRY`。应用使用本地临时签名，DMG 未签名，未做 Apple 公证。macOS 或单位管理策略可能限制启动。本包不带“电脑操作”辅助程序。请保留应用资源目录 `licenses/` 中的许可证和第三方声明。
 
 <a id="macos-release-signing"></a>
 

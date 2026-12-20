@@ -1,6 +1,10 @@
-# DeepSeek Harness
+# 智通 Harness
 
 [English](README.md) | 中文
+
+智通 Harness 是基于 [DeepSeek Harness `dsh-v0.3.0-rc.4`](https://github.com/deepseek-ai/deepseek-harness/tree/dsh-v0.3.0-rc.4) 的独立定制版本，由本仓库维护。首个内测包面向搭载 Apple 芯片的 Mac。它沿用上游客户端和运行时，通过[独立品牌插件](packages/client/ui-brand-zhitong/README.zh.md)提供界面标识。
+
+请按 [Mac 本地打包与手动升级说明](apps/desktop/packaging/README.zh.md#local-macos-dmg-without-release-signing)生成智通 DMG。下方保留上游项目介绍和启动方式，公开 npm 包仍由上游发布。
 
 DeepSeek Harness（`dsh`）是由 [DeepSeek AI](https://deepseek.com) 开发的开源 agent harness（智能体框架）。
 
